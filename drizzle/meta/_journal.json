@@ -8,6 +8,13 @@
       "when": 1769448730437,
       "tag": "0000_superb_lady_deathstrike",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1769449193828,
+      "tag": "0001_purple_cerise",
+      "breakpoints": true
     }
   ]
 }

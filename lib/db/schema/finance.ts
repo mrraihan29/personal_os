@@ -92,7 +92,7 @@ export const finTransactions = pgTable("fin_transactions", {
 export const finBudgets = pgTable("fin_budgets", {
   id: uuid("id").defaultRandom().primaryKey().notNull(),
   userId: uuid("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
-  categoryId: uuid("category_id").notNull().references(() => finCategories.id),
+  categoryId: uuid("category_id").notNull().references(() => finCategories.id, { onDelete: "cascade" }),
   amount: bigint("amount", { mode: "number" }).notNull(), // cents
   period: varchar("period", { length: 20 }).notNull(), // monthly, weekly, yearly
   startDate: date("start_date", { mode: "date" }).notNull(),

@@ -250,8 +250,8 @@ mrraihan Personal OS adalah sistem standalone yang berjalan di VPS pribadi. Sist
 
 ---
 
-**Document Status**: DRAFT
-**Total FR**: 48
+**Document Status**: APPROVED
+**Total FR**: 55
 **Total NFR**: 25
 **Next Review**: After Use Case completion
 **Approver**: mrraihan

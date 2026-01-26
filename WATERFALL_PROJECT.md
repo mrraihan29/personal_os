@@ -1,0 +1,73 @@
+# WATERFALL PROJECT MASTER PLAN
+# Project: mrraihan Personal OS
+# Methodology: Strict Waterfall (Perfection-Driven)
+
+> **ACCESS RESTRICTION**: This document is the SINGLE SOURCE OF TRUTH. No skipping phases. No backward revision unless critical logic failure is detected.
+> **AUTHORITY**: All phase transitions require explicit [LOCKED] status from the Project Owner.
+
+## 🌊 SDLC PHASES OVERVIEW
+
+### 🟢 PHASE 1: Requirement Analysis & System Architecture (CURRENT)
+**Focus**: Foundation, Tech Stack, & Security Protocol.
+**Outcome**: A comprehensive architectural blueprint that defines HOW the system works before a single line of feature code is written.
+- [ ] System Blueprint (Design Patterns & Flow)
+- [ ] Tech Stack Finalization
+- [ ] Security Standards (Level 2+)
+- [ ] Project Structure Setup
+
+### 🔴 PHASE 2: Database Design & Data Modeling
+**Focus**: Schema, Relations, & Data Integrity.
+**Outcome**: A 100% normalized (and strategically denormalized) database schema.
+- [ ] Entity Relationship Diagram (ERD) Finalization
+- [ ] PostgreSQL Schema Definition (SQL/Drizzle)
+- [ ] Data Typing (TypeScript Interfaces/Zod Schemas)
+- [ ] Migration Strategy (Seed Data)
+
+### 🔴 PHASE 3: UI/UX Design System Construction
+**Focus**: Visual Language, Animations, & Component Library.
+**Outcome**: A fully functional, unique Design System (The "Artist" Layer).
+- [ ] Global Theme Config (Tailwind/CSS Variables)
+- [ ] Typography & Iconography System
+- [ ] Base Component Construction (Atomic Design)
+- [ ] Animation Library (Framer Motion Wrappers)
+- [ ] Widget System Architecture
+
+### 🔴 PHASE 4: Core Module Implementation (Backend & Frontend Integration)
+**Focus**: Feature Logic, API, & Integration.
+**Outcome**: Functional modules that work perfectly in isolation and integration.
+- [ ] Authentication Module (Auth.js + Security Layers)
+- [ ] Project Management Module (Kanban/List/Gantt)
+- [ ] Knowledge Base Module (Block Editor Engineering)
+- [ ] Finance Module (Multi-currency & Complex Tracking)
+- [ ] Dashboard "Command Center" Integration
+
+### 🔴 PHASE 5: Testing, Security Auditing & Optimization
+**Focus**: Reliability, Security, & Speed.
+**Outcome**: Bulletproof application ready for deployment.
+- [ ] End-to-End Testing (Playwright)
+- [ ] Security Pentest Simulation (Rate Limit, Injection, XSS checks)
+- [ ] Performance Profiling (Render cycles, Database query optimization)
+- [ ] Lighthouse Score Maximization (100/100)
+
+### 🔴 PHASE 6: Deployment & Handover
+**Focus**: Production Environment & Documentation.
+**Outcome**: Live system on VPS.
+- [ ] VPS Hardening & Setup (Coolify/Docker)
+- [ ] CI/CD Pipeline Configuration
+- [ ] Production Build & Deploy
+- [ ] Final Documentation (User Manual & Dev Docs)
+
+---
+
+## 🛡️ WORKFLOW RULES (NON-NEGOTIABLE)
+
+1.  **Approval Gate**: No command execution (terminal) or coding without phase plan approval.
+2.  **Git Hygiene**:
+    *   `main`: Production ready ONLY.
+    *   `develop`: Integration branch.
+    *   `feat/feature-name`: Active development.
+    *   **Commit Convention**: Conventional Commits (e.g., `feat(auth): implement argon2 hashing`).
+3.  **Code Quality**:
+    *   Strict Typing (No `any`).
+    *   Comprehensive JSDoc/Comments for complex logic.
+    *   SOLID Principles applied rigorously.

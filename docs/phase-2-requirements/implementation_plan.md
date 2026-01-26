@@ -187,7 +187,7 @@ Setelah ERD disetujui, akan diimplementasikan menggunakan:
 8. [x] Component Diagram (architecture)
 
 ### Step 3: Schema Implementation
-1. Drizzle schema files
+1. [x] Drizzle schema files
 2. Zod validation schemas
 3. TypeScript interfaces
 

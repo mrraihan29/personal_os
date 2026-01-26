@@ -40,7 +40,7 @@
 - [x] Component Diagram (Architecture & Dependencies)
 
 **💾 Database:**
-- [ ] Drizzle ORM Schema
+- [x] Drizzle ORM Schema
 - [ ] Zod Validation Schemas
 - [ ] TypeScript Interfaces
 

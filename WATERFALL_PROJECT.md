@@ -15,13 +15,29 @@
 - [x] Security Standards (Level 2+)
 - [x] Project Structure Setup
 
-### 🟢 PHASE 2: Database Design & Data Modeling (CURRENT)
-**Focus**: Schema, Relations, & Data Integrity.
-**Outcome**: A 100% normalized (and strategically denormalized) database schema.
-- [ ] Entity Relationship Diagram (ERD) Finalization
-- [ ] PostgreSQL Schema Definition (SQL/Drizzle)
-- [ ] Data Typing (TypeScript Interfaces/Zod Schemas)
-- [ ] Migration Strategy (Seed Data)
+### 🟢 PHASE 2: Requirements & Data Modeling (CURRENT)
+**Focus**: Dokumentasi formal, diagram arsitektur, dan desain database.
+**Outcome**: Spesifikasi lengkap yang menjadi blueprint untuk implementasi.
+
+**📄 Documents (5):**
+- [ ] Business Requirements Document (BRD)
+- [ ] System Requirements Specification (SRS)
+- [ ] Use Case Document
+- [ ] Data Requirements Document
+- [ ] Requirements Traceability Matrix (RTM)
+
+**📊 Diagrams (6):**
+- [ ] Context Diagram
+- [ ] Data Flow Diagram (DFD Level 0)
+- [ ] Entity Relationship Diagram (ERD)
+- [ ] Use Case Diagram
+- [ ] Activity Diagrams
+- [ ] State Transition Diagrams
+
+**💾 Database:**
+- [ ] Drizzle ORM Schema
+- [ ] Zod Validation Schemas
+- [ ] TypeScript Interfaces
 
 ### 🔴 PHASE 3: UI/UX Design System Construction
 **Focus**: Visual Language, Animations, & Component Library.

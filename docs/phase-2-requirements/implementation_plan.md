@@ -1,5 +1,5 @@
 # PHASE 2: REQUIREMENTS & DATA MODELING
-# Status: DRAFT (Waiting for Approval)
+# Status: IN_PROGRESS
 
 > **OBJECTIVE**: Mendefinisikan kebutuhan sistem secara lengkap melalui dokumentasi formal dan diagram visual sebelum implementasi database dan fitur.
 
@@ -168,18 +168,18 @@ Setelah ERD disetujui, akan diimplementasikan menggunakan:
 ## 5. ACTION PLAN (EXECUTION STEPS)
 
 ### Step 1: Document Creation
-1. Create BRD (business overview)
-2. Create SRS (functional + non-functional)
-3. Create Use Case Document
-4. Create Data Requirements Document
+1. [x] Create BRD (business overview)
+2. [x] Create SRS (functional + non-functional)
+3. [x] Create Use Case Document
+4. [x] Create Data Requirements Document
 
 ### Step 2: Diagram Creation
-1. Context Diagram (Mermaid)
-2. DFD Level 0 (Mermaid)
-3. Use Case Diagram (Mermaid)
-4. ERD (Mermaid + detailed)
-5. Activity Diagrams (key flows)
-6. State Diagrams (Task, Transaction)
+1. [x] Context Diagram (Mermaid)
+2. [x] DFD Level 0 (Mermaid)
+3. [x] Use Case Diagram (Mermaid)
+4. [x] ERD (Mermaid + detailed)
+5. [x] Activity Diagrams (key flows)
+6. [x] State Diagrams (Task, Transaction)
 
 ### Step 3: Schema Implementation
 1. Drizzle schema files
@@ -187,7 +187,7 @@ Setelah ERD disetujui, akan diimplementasikan menggunakan:
 3. TypeScript interfaces
 
 ### Step 4: Traceability
-1. Create RTM linking all requirements
+1. [x] Create RTM linking all requirements
 
 ### Step 5: Review & Lock
 1. Review all documents

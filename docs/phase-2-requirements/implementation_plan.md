@@ -172,6 +172,9 @@ Setelah ERD disetujui, akan diimplementasikan menggunakan:
 2. [x] Create SRS (functional + non-functional)
 3. [x] Create Use Case Document
 4. [x] Create Data Requirements Document
+5. [x] Create Data Dictionary
+6. [x] Create Risk Register
+7. [x] Create Security Architecture
 
 ### Step 2: Diagram Creation
 1. [x] Context Diagram (Mermaid)
@@ -180,6 +183,8 @@ Setelah ERD disetujui, akan diimplementasikan menggunakan:
 4. [x] ERD (Mermaid + detailed)
 5. [x] Activity Diagrams (key flows)
 6. [x] State Diagrams (Task, Transaction)
+7. [x] Sequence Diagrams (interaction flows)
+8. [x] Component Diagram (architecture)
 
 ### Step 3: Schema Implementation
 1. Drizzle schema files

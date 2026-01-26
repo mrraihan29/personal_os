@@ -188,8 +188,8 @@ Setelah ERD disetujui, akan diimplementasikan menggunakan:
 
 ### Step 3: Schema Implementation
 1. [x] Drizzle schema files
-2. Zod validation schemas
-3. TypeScript interfaces
+2. [x] Zod validation schemas
+3. [x] TypeScript interfaces
 
 ### Step 4: Traceability
 1. [x] Create RTM linking all requirements

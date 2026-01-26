@@ -1,0 +1,381 @@
+# PHASE 4: BACKEND IMPLEMENTATION CHECKLIST
+## Project: mrraihan Personal OS
+## Version: 1.0
+## Started: 2026-01-27
+
+---
+
+## 🎯 PROGRESS OVERVIEW
+
+| Module | Progress | Items Done |
+|--------|----------|------------|
+| **4.1 Setup** | 🟡 88% | 7/8 |
+| **4.2 Auth** | ⬜ 0% | 0/18 |
+| **4.3 Projects** | ⬜ 0% | 0/22 |
+| **4.4 Knowledge** | ⬜ 0% | 0/16 |
+| **4.5 Finance** | ⬜ 0% | 0/24 |
+| **4.6 Dashboard** | ⬜ 0% | 0/8 |
+| **4.7 Integration** | ⬜ 0% | 0/12 |
+| **TOTAL** | ⬜ 6% | 7/109 |
+
+---
+
+## 📦 4.1 SETUP & CONFIGURATION
+
+### Environment
+- [x] Create `.env.local` with all required variables
+- [x] Create `.env.example` for reference
+- [x] Add `.env.local` to `.gitignore` (already covered by .env*)
+
+### Docker
+- [x] Create `docker-compose.yml` for PostgreSQL 16
+
+### Dependencies
+- [x] Install `drizzle-orm` and `postgres` (already installed)
+- [x] Install `drizzle-kit` (dev) (already installed)
+- [x] Install `argon2`
+- [x] Install `zod` (already installed)
+
+### Drizzle Config
+- [x] Create `drizzle.config.ts`
+
+### Pending
+- [ ] Start Docker PostgreSQL container
+
+---
+
+## 🔐 4.2 AUTHENTICATION MODULE
+
+### 4.2.1 Database Schema
+- [ ] Create `src/lib/db/index.ts` (connection)
+- [ ] Create `src/lib/db/schema/auth.ts`
+  - [ ] `users` table
+  - [ ] `sessions` table
+  - [ ] `audit_logs` table
+- [ ] Run initial migration
+
+### 4.2.2 Security Services
+- [ ] Create `src/lib/security/password.ts`
+  - [ ] `hashPassword()` function
+  - [ ] `verifyPassword()` function
+- [ ] Create `src/lib/security/session.ts`
+  - [ ] `generateSessionToken()` function
+  - [ ] `hashSessionToken()` function
+  - [ ] `createSession()` function
+  - [ ] `validateSession()` function
+  - [ ] `destroySession()` function
+- [ ] Create `src/lib/security/audit.ts`
+  - [ ] `logAudit()` function
+
+### 4.2.3 Validation Schemas
+- [ ] Create `src/lib/validation/auth.ts`
+  - [ ] `loginSchema`
+  - [ ] `registerSchema`
+
+### 4.2.4 Server Actions
+- [ ] Create `src/modules/auth/actions.ts`
+  - [ ] `login()` action
+  - [ ] `logout()` action
+  - [ ] `getSession()` action_
+
+### 4.2.5 Middleware
+- [ ] Create `src/middleware.ts`
+  - [ ] Session validation
+  - [ ] Protected routes redirect
+  - [ ] Public routes passthrough
+
+### 4.2.6 Login Page
+- [ ] Create `src/app/(auth)/login/page.tsx`
+- [ ] Style with Neo-Brutalism
+
+---
+
+## 📋 4.3 PROJECTS MODULE
+
+### 4.3.1 Database Schema
+- [ ] Create `src/lib/db/schema/projects.ts`
+  - [ ] `projects` table
+  - [ ] `statuses` table
+  - [ ] `tasks` table
+  - [ ] `subtasks` table
+  - [ ] `labels` table
+  - [ ] `task_labels` junction table
+  - [ ] `comments` table
+- [ ] Run migration
+
+### 4.3.2 Validation Schemas
+- [ ] Create `src/lib/validation/projects.ts`
+  - [ ] `createProjectSchema`
+  - [ ] `updateProjectSchema`
+  - [ ] `createTaskSchema`
+  - [ ] `updateTaskSchema`
+  - [ ] `createLabelSchema`
+
+### 4.3.3 Server Actions - Projects
+- [ ] Create `src/modules/projects/actions.ts`
+  - [ ] `createProject()` action
+  - [ ] `updateProject()` action
+  - [ ] `deleteProject()` action
+  - [ ] `archiveProject()` action
+
+### 4.3.4 Server Actions - Tasks
+- [ ] `createTask()` action
+- [ ] `updateTask()` action
+- [ ] `deleteTask()` action
+- [ ] `updateTaskStatus()` action (Kanban drag)
+- [ ] `toggleTaskComplete()` action
+
+### 4.3.5 Server Actions - Subtasks
+- [ ] `createSubtask()` action
+- [ ] `toggleSubtask()` action
+- [ ] `deleteSubtask()` action
+
+### 4.3.6 Server Actions - Labels
+- [ ] `createLabel()` action
+- [ ] `deleteLabel()` action
+- [ ] `attachLabel()` action
+- [ ] `detachLabel()` action
+
+### 4.3.7 Queries
+- [ ] Create `src/modules/projects/queries.ts`
+  - [ ] `getProjects()` query
+  - [ ] `getProject()` query
+  - [ ] `getTasksForProject()` query
+  - [ ] `getTasksForGantt()` query
+  - [ ] `getTasksForCalendar()` query
+
+---
+
+## 📚 4.4 KNOWLEDGE BASE MODULE
+
+### 4.4.1 Database Schema
+- [ ] Create `src/lib/db/schema/knowledge.ts`
+  - [ ] `kb_pages` table
+  - [ ] `kb_blocks` table
+  - [ ] `kb_tags` table
+  - [ ] `kb_page_tags` junction table
+- [ ] Run migration
+- [ ] Create full-text search index
+
+### 4.4.2 Validation Schemas
+- [ ] Create `src/lib/validation/knowledge.ts`
+  - [ ] `createPageSchema`
+  - [ ] `updatePageSchema`
+  - [ ] `blockSchema`
+  - [ ] `createTagSchema`
+
+### 4.4.3 Server Actions - Pages
+- [ ] Create `src/modules/knowledge/actions.ts`
+  - [ ] `createPage()` action
+  - [ ] `updatePage()` action
+  - [ ] `deletePage()` action
+  - [ ] `movePage()` action (change parent)
+
+### 4.4.4 Server Actions - Blocks
+- [ ] `saveBlocks()` action (bulk upsert)
+
+### 4.4.5 Server Actions - Tags
+- [ ] `createTag()` action
+- [ ] `deleteTag()` action
+- [ ] `attachTag()` action
+- [ ] `detachTag()` action
+
+### 4.4.6 Queries
+- [ ] Create `src/modules/knowledge/queries.ts`
+  - [ ] `getPageTree()` query
+  - [ ] `getPage()` query (with blocks)
+  - [ ] `searchPages()` query (full-text)
+  - [ ] `getRecentPages()` query
+
+---
+
+## 💰 4.5 FINANCE MODULE
+
+### 4.5.1 Database Schema
+- [ ] Create `src/lib/db/schema/finance.ts`
+  - [ ] `fin_accounts` table
+  - [ ] `fin_categories` table
+  - [ ] `fin_transactions` table
+  - [ ] `fin_budgets` table
+  - [ ] `fin_recurring` table
+- [ ] Run migration
+
+### 4.5.2 Encryption Service
+- [ ] Create `src/lib/security/encryption.ts`
+  - [ ] `encrypt()` function (AES-256-GCM)
+  - [ ] `decrypt()` function
+
+### 4.5.3 Validation Schemas
+- [ ] Create `src/lib/validation/finance.ts`
+  - [ ] `createAccountSchema`
+  - [ ] `updateAccountSchema`
+  - [ ] `createCategorySchema`
+  - [ ] `createTransactionSchema`
+  - [ ] `createBudgetSchema`
+  - [ ] `createRecurringSchema`
+
+### 4.5.4 Server Actions - Accounts
+- [ ] Create `src/modules/finance/actions.ts`
+  - [ ] `createAccount()` action
+  - [ ] `updateAccount()` action
+  - [ ] `deleteAccount()` action
+
+### 4.5.5 Server Actions - Categories
+- [ ] `createCategory()` action
+- [ ] `updateCategory()` action
+- [ ] `deleteCategory()` action
+
+### 4.5.6 Server Actions - Transactions
+- [ ] `createTransaction()` action (with encryption)
+- [ ] `updateTransaction()` action
+- [ ] `deleteTransaction()` action (with balance recalc)
+
+### 4.5.7 Server Actions - Budgets
+- [ ] `createBudget()` action
+- [ ] `updateBudget()` action
+- [ ] `deleteBudget()` action
+
+### 4.5.8 Server Actions - Recurring
+- [ ] `createRecurring()` action
+- [ ] `updateRecurring()` action
+- [ ] `deleteRecurring()` action
+- [ ] `processRecurringTransactions()` CRON action
+
+### 4.5.9 Queries
+- [ ] Create `src/modules/finance/queries.ts`
+  - [ ] `getAccounts()` query
+  - [ ] `getAccount()` query
+  - [ ] `getTransactions()` query (with filters)
+  - [ ] `getBudgets()` query (with usage)
+  - [ ] `getMonthlyReport()` query
+  - [ ] `getExpensesByCategory()` query
+
+### 4.5.10 CRON Setup
+- [ ] Create `src/app/api/cron/recurring/route.ts`
+- [ ] Configure CRON schedule (daily)
+
+---
+
+## 📊 4.6 DASHBOARD MODULE
+
+### 4.6.1 Queries
+- [ ] Create `src/modules/dashboard/queries.ts`
+  - [ ] `getDashboardData()` (aggregator)
+  - [ ] `getTodaysTasks()` query
+  - [ ] `getFinancialSummary()` query
+  - [ ] `getRecentNotes()` query
+  - [ ] `getUpcomingTasks()` query
+
+### 4.6.2 Caching
+- [ ] Implement `unstable_cache` for dashboard queries
+- [ ] Set revalidation intervals
+
+### 4.6.3 Integration
+- [ ] Connect `DashboardPage` to queries
+- [ ] Connect `TasksWidget` to data
+- [ ] Connect `FinanceWidget` to data
+- [ ] Connect `RecentNotesWidget` to data
+
+---
+
+## 🔗 4.7 INTEGRATION & TESTING
+
+### 4.7.1 Route Groups
+- [ ] Create `src/app/(auth)/` group
+- [ ] Create `src/app/(protected)/` group
+- [ ] Move pages to correct groups
+- [ ] Add layout with session check
+
+### 4.7.2 Connect Components to Actions
+- [ ] Projects Page → Projects queries
+- [ ] KanbanView → `updateTaskStatus()`
+- [ ] ListView → `toggleTaskComplete()`
+- [ ] GanttView → Tasks queries
+- [ ] CalendarView → Tasks queries
+- [ ] Knowledge Page → Page queries
+- [ ] Editor → `saveBlocks()`
+- [ ] Finance Page → Finance queries
+- [ ] TransactionList → `createTransaction()`
+
+### 4.7.3 Optimistic Updates
+- [ ] Setup Zustand stores for each module
+- [ ] Implement optimistic update pattern
+- [ ] Add error rollback
+
+### 4.7.4 Path Revalidation
+- [ ] Add `revalidatePath()` after all mutations
+- [ ] Test cache invalidation
+
+---
+
+## 🧪 4.8 TESTING
+
+### 4.8.1 Unit Tests
+- [ ] Test password hashing
+- [ ] Test encryption/decryption
+- [ ] Test session token generation
+- [ ] Test all Zod schemas
+
+### 4.8.2 Integration Tests
+- [ ] Test login flow
+- [ ] Test logout flow
+- [ ] Test project CRUD
+- [ ] Test task CRUD
+- [ ] Test page CRUD
+- [ ] Test transaction + balance update
+
+### 4.8.3 E2E Tests
+- [ ] Test full login to dashboard flow
+- [ ] Test create project and add task
+- [ ] Test edit page in editor
+- [ ] Test add transaction
+
+---
+
+## 🔒 4.9 SECURITY AUDIT
+
+### 4.9.1 Authentication
+- [ ] Verify Argon2id settings (memory, iterations)
+- [ ] Verify session token entropy
+- [ ] Verify HTTP-only cookie settings
+- [ ] Verify session expiry works
+- [ ] Verify brute force protection works
+- [ ] Verify audit logs are created
+
+### 4.9.2 Authorization
+- [ ] Verify all actions check session
+- [ ] Verify user_id filtering in all queries
+- [ ] Verify no direct object reference vulnerabilities
+
+### 4.9.3 Data Protection
+- [ ] Verify financial encryption
+- [ ] Test encryption key rotation (docs)
+- [ ] Verify no sensitive data in URLs
+- [ ] Verify all inputs validated
+
+### 4.9.4 Headers
+- [ ] Add CSP header
+- [ ] Add HSTS header
+- [ ] Add X-Frame-Options
+- [ ] Add X-Content-Type-Options
+
+---
+
+## 📝 NOTES & BLOCKERS
+
+### Known Issues
+(To be filled during implementation)
+
+### Decisions Made
+(To be filled during implementation)
+
+### Dependencies on External
+- [ ] PostgreSQL database provisioned
+- [ ] Environment variables set
+- [ ] CRON service configured (for recurring)
+
+---
+
+**Status**: READY TO START
+**Total Items**: 108
+**Estimated Duration**: 14 days

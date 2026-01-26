@@ -1,19 +1,23 @@
-import { defineConfig } from "drizzle-kit";
-import * as dotenv from "dotenv";
-
-dotenv.config({ path: ".env" });
-
-if (!process.env.DATABASE_URL) {
-  console.warn("DATABASE_URL is not defined in .env file");
-}
+import { defineConfig } from 'drizzle-kit'
 
 export default defineConfig({
-  schema: "./lib/db/schema",
-  out: "./drizzle",
-  dialect: "postgresql",
+  // Schema files location
+  schema: './src/lib/db/schema.ts',
+  
+  // Output directory for migrations
+  out: './drizzle',
+  
+  // Database driver and dialect
+  dialect: 'postgresql',
+  
+  // Database connection
   dbCredentials: {
-    url: process.env.DATABASE_URL || "postgres://postgres:postgres@localhost:5432/personal_os",
+    url: process.env.DATABASE_URL!,
   },
+  
+  // Verbose logging for development
   verbose: true,
+  
+  // Strict mode for safer migrations
   strict: true,
-});
+})

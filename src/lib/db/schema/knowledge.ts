@@ -33,6 +33,7 @@ export const kbPages = pgTable('kb_pages', {
   title: varchar('title', { length: 255 }).notNull(),
   slug: varchar('slug', { length: 255 }).notNull(),
   icon: varchar('icon', { length: 50 }), // Emoji or icon name
+  cover_image_url: text('cover_image_url'),
   is_favorite: boolean('is_favorite').default(false),
   is_archived: boolean('is_archived').default(false),
   sort_order: integer('sort_order').default(0),
@@ -50,6 +51,7 @@ export const kbPages = pgTable('kb_pages', {
 export const kbBlocks = pgTable('kb_blocks', {
   id: uuid('id').defaultRandom().primaryKey(),
   page_id: uuid('page_id').references(() => kbPages.id, { onDelete: 'cascade' }).notNull(),
+  parent_block_id: uuid('parent_block_id').references((): AnyPgColumn => kbBlocks.id, { onDelete: 'cascade' }),
   type: varchar('type', { length: 30 }).notNull(), // paragraph, heading1, heading2, heading3, bulletList, etc.
   content: jsonb('content').notNull(), // Flexible content structure
   sort_order: integer('sort_order').notNull(),

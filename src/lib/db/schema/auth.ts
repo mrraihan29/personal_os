@@ -40,6 +40,7 @@ export const users = pgTable('users', {
   // Identity
   email: varchar('email', { length: 255 }).notNull().unique(),
   name: varchar('name', { length: 100 }),
+  avatar_url: text('avatar_url'),
   
   // Authentication
   password_hash: text('password_hash').notNull(),

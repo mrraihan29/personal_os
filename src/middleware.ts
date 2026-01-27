@@ -27,44 +27,46 @@ const PUBLIC_ROUTES = [
   '/api/health',
 ];
 
+const securityHeaders: Record<string, string> = {
+  'X-Frame-Options': 'DENY',
+  'X-Content-Type-Options': 'nosniff',
+  'X-XSS-Protection': '1; mode=block',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
+  'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://www.googleapis.com; frame-ancestors 'none';",
+};
+
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   
-  // Skip middleware for static files and API routes (except protected ones)
+  // 1. Initial Response
+  let response = NextResponse.next();
+
+  // 2. Route Protection Logic
   if (
-    pathname.startsWith('/_next') ||
-    pathname.startsWith('/static') ||
-    pathname.includes('.') // Static files like favicon.ico
+    !pathname.startsWith('/_next') &&
+    !pathname.startsWith('/static') &&
+    !pathname.includes('.')
   ) {
-    return NextResponse.next();
+    const isProtectedRoute = PROTECTED_ROUTES.some(route => pathname.startsWith(route));
+    const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
+
+    if (isProtectedRoute && !sessionToken) {
+      const loginUrl = new URL('/login', request.url);
+      loginUrl.searchParams.set('redirect', pathname);
+      response = NextResponse.redirect(loginUrl);
+    } else if (pathname === '/login' && sessionToken) {
+      response = NextResponse.redirect(new URL('/dashboard', request.url));
+    }
   }
 
-  // Check if this is a protected route
-  const isProtectedRoute = PROTECTED_ROUTES.some(route => 
-    pathname.startsWith(route)
-  );
+  // 3. Apply Security Headers
+  Object.entries(securityHeaders).forEach(([key, value]) => {
+    response.headers.set(key, value);
+  });
 
-  // Check if this is a public route
-  const isPublicRoute = PUBLIC_ROUTES.some(route => 
-    pathname === route || pathname.startsWith(route + '/')
-  );
-
-  // Get session token from cookies
-  const sessionToken = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-
-  // If accessing a protected route without a session, redirect to login
-  if (isProtectedRoute && !sessionToken) {
-    const loginUrl = new URL('/login', request.url);
-    loginUrl.searchParams.set('redirect', pathname);
-    return NextResponse.redirect(loginUrl);
-  }
-
-  // If accessing login page with a session, redirect to dashboard
-  if (pathname === '/login' && sessionToken) {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
-  }
-
-  return NextResponse.next();
+  return response;
 }
 
 // Configure which paths the middleware runs on

@@ -25,6 +25,7 @@ import {
   date,
   primaryKey,
   index,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 import { users } from './auth';
 
@@ -37,6 +38,8 @@ export const projects = pgTable('projects', {
   name: varchar('name', { length: 255 }).notNull(),
   description: text('description'),
   color: varchar('color', { length: 7 }).default('#38DBFF'), // Neon Cyan
+  icon: varchar('icon', { length: 50 }),
+  sort_order: integer('sort_order').default(0),
   is_archived: boolean('is_archived').default(false),
   created_at: timestamp('created_at').defaultNow().notNull(),
   updated_at: timestamp('updated_at').defaultNow().notNull(),
@@ -65,10 +68,13 @@ export const tasks = pgTable('tasks', {
   id: uuid('id').defaultRandom().primaryKey(),
   project_id: uuid('project_id').references(() => projects.id, { onDelete: 'cascade' }).notNull(),
   status_id: uuid('status_id').references(() => statuses.id, { onDelete: 'restrict' }).notNull(),
+  parent_task_id: uuid('parent_task_id').references((): AnyPgColumn => tasks.id, { onDelete: 'cascade' }),
   title: varchar('title', { length: 500 }).notNull(),
   description: text('description'),
   priority: varchar('priority', { length: 20 }).default('none'), // none, low, medium, high, urgent
   due_date: date('due_date'),
+  estimated_minutes: integer('estimated_minutes'),
+  actual_minutes: integer('actual_minutes'),
   sort_order: integer('sort_order').notNull(),
   is_completed: boolean('is_completed').default(false),
   completed_at: timestamp('completed_at'),

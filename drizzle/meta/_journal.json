@@ -15,6 +15,13 @@
       "when": 1769449193828,
       "tag": "0001_purple_cerise",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1769497745256,
+      "tag": "0002_loving_piledriver",
+      "breakpoints": true
     }
   ]
 }

@@ -37,3 +37,23 @@ export {
   type CreateCommentInput,
   type Priority,
 } from './projects';
+
+// Knowledge schemas
+export {
+  createPageSchema,
+  updatePageSchema,
+  movePageSchema,
+  blockSchema,
+  blockTypeEnum,
+  saveBlocksSchema,
+  createTagSchema,
+  searchPagesSchema,
+  type CreatePageInput,
+  type UpdatePageInput,
+  type MovePageInput,
+  type BlockInput,
+  type BlockType,
+  type SaveBlocksInput,
+  type CreateTagInput,
+  type SearchPagesInput,
+} from './knowledge';

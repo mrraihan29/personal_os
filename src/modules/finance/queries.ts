@@ -46,6 +46,11 @@ export interface ExpenseByCategory {
   percentage: number;
 }
 
+export interface TransactionWithCategory extends FinTransaction {
+  categoryName: string;
+  categoryIcon: string;
+}
+
 // ============================================
 // ACCOUNT QUERIES
 // ============================================
@@ -183,6 +188,51 @@ export async function getRecentTransactions(limit: number = 10): Promise<FinTran
     .where(eq(finTransactions.user_id, session.id))
     .orderBy(desc(finTransactions.date), desc(finTransactions.created_at))
     .limit(limit);
+}
+
+/**
+ * Get recent transactions with category info
+ */
+export async function getRecentTransactionsWithCategory(limit: number = 10): Promise<TransactionWithCategory[]> {
+  const session = await getCurrentSession();
+  if (!session) {
+    return [];
+  }
+
+  const txns = await db
+    .select()
+    .from(finTransactions)
+    .where(eq(finTransactions.user_id, session.id))
+    .orderBy(desc(finTransactions.date), desc(finTransactions.created_at))
+    .limit(limit);
+
+  const txnsWithCategory: TransactionWithCategory[] = [];
+
+  for (const tx of txns) {
+    let categoryName = 'Uncategorized';
+    let categoryIcon = '📄';
+
+    if (tx.category_id) {
+      const cat = await db
+        .select({ name: finCategories.name, icon: finCategories.icon })
+        .from(finCategories)
+        .where(eq(finCategories.id, tx.category_id))
+        .limit(1);
+      
+      if (cat.length > 0) {
+        categoryName = cat[0].name;
+        categoryIcon = cat[0].icon || '📄';
+      }
+    }
+
+    txnsWithCategory.push({
+      ...tx,
+      categoryName,
+      categoryIcon
+    });
+  }
+
+  return txnsWithCategory;
 }
 
 // ============================================

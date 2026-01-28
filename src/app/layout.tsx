@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Sora, IBM_Plex_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "@/components/theme-provider";
+import { Toaster } from "@/components/ui/sonner";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -37,7 +39,15 @@ export default function RootLayout({
       <body
         className={`${sora.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} antialiased`}
       >
-        {children}
+        <ThemeProvider
+            attribute="class"
+            defaultTheme="system"
+            enableSystem
+            disableTransitionOnChange
+          >
+            {children}
+            <Toaster />
+          </ThemeProvider>
       </body>
     </html>
   );

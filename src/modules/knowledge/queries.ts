@@ -259,7 +259,7 @@ export async function searchPages(query: string): Promise<SearchResult[]> {
 /**
  * Extract snippet around search term
  */
-function extractSnippet(content: string, query: string): string {
+export function extractSnippet(content: string, query: string): string {
   const lowerContent = content.toLowerCase();
   const lowerQuery = query.toLowerCase();
   const index = lowerContent.indexOf(lowerQuery);

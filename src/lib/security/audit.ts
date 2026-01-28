@@ -17,6 +17,7 @@ export type AuditAction =
   | 'PASSWORD_CHANGE'
   | 'ACCOUNT_LOCKED'
   | 'ACCOUNT_UNLOCKED'
+  | 'REGISTER'
   | 'CREATE'
   | 'UPDATE'
   | 'DELETE';
@@ -73,7 +74,7 @@ export async function logAudit(params: AuditLogParams): Promise<void> {
  * Helper to log authentication events
  */
 export async function logAuthEvent(
-  action: 'LOGIN' | 'LOGIN_FAILED' | 'LOGOUT' | 'ACCOUNT_LOCKED' | 'ACCOUNT_UNLOCKED',
+  action: 'LOGIN' | 'LOGIN_FAILED' | 'LOGOUT' | 'ACCOUNT_LOCKED' | 'ACCOUNT_UNLOCKED' | 'REGISTER',
   userId: string | null,
   context: {
     email?: string;

@@ -17,12 +17,12 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 interface SidebarProps extends React.HTMLAttributes<HTMLDivElement> {
-  // Expansion state can be controlled via global store later
+  isCollapsed: boolean
+  onToggle: () => void
 }
 
-export function Sidebar({ className, ...props }: SidebarProps) {
+export function Sidebar({ className, isCollapsed, onToggle, ...props }: SidebarProps) {
   const pathname = usePathname()
-  const [isCollapsed, setIsCollapsed] = React.useState(false)
 
   const navItems = [
     {
@@ -72,7 +72,7 @@ export function Sidebar({ className, ...props }: SidebarProps) {
           variant="ghost" 
           size="icon" 
           className="ml-auto rounded-none hover:bg-black hover:text-white"
-          onClick={() => setIsCollapsed(!isCollapsed)}
+          onClick={onToggle}
         >
           <ChevronLeft className={cn("transition-transform", isCollapsed && "rotate-180")} />
         </Button>

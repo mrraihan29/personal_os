@@ -11,10 +11,20 @@ interface AppShellProps {
 }
 
 export function AppShell({ children, className }: AppShellProps) {
+  const [isCollapsed, setIsCollapsed] = React.useState(false)
+
   return (
-    <div className="min-h-screen bg-transparent font-body text-black">
+    <div 
+      className="min-h-screen bg-transparent font-body text-black"
+      style={{ "--sidebar-width": isCollapsed ? "80px" : "280px" } as React.CSSProperties}
+    >
       {/* SIDEBAR */}
-      <Sidebar />
+      {/* SIDEBAR - Hidden on mobile */}
+      <Sidebar 
+        isCollapsed={isCollapsed} 
+        onToggle={() => setIsCollapsed(!isCollapsed)} 
+        className="hidden md:flex" 
+      />
 
       {/* HEADER */}
       {/* Header width logic is handled inside component or via CSS variable normally, 
@@ -25,7 +35,8 @@ export function AppShell({ children, className }: AppShellProps) {
       {/* MAIN CONTENT */}
       <main 
         className={cn(
-          "pt-16 pl-[280px] min-h-screen transition-all duration-300 p-6 space-y-6",
+          "min-h-screen transition-all duration-300 space-y-6",
+          "ml-0 md:ml-[var(--sidebar-width)] px-6 pb-6 pt-24", // Dynamic margin based on sidebar state
           className
         )}
       >

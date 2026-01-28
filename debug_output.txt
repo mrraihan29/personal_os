@@ -1,0 +1,10 @@
+--- Debug Output ---
+Applying Schema Fix...
+Schema Fix Applied
+
+1. Testing Register...
+Register Result: {
+  "success": false,
+  "error": "Registration failed: `cookies` was called outside a request scope. Read more: https://nextjs.org/docs/messages/next-dynamic-api-wrong-context"
+}
+DEBUG: Users count: 1

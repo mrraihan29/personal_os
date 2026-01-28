@@ -7,5 +7,6 @@ export {
   logout,
   getSession,
   createUser,
+  register,
   type ActionResult,
 } from './actions';

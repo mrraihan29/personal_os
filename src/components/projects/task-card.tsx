@@ -1,9 +1,9 @@
 "use client"
 
-import * as React from "react"
+import { TaskActions } from "./task-actions"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
-import { GripVertical, Calendar, Flag } from "lucide-react"
+import { Calendar, Flag } from "lucide-react"
 
 export interface Task {
   id: string
@@ -12,15 +12,17 @@ export interface Task {
   priority: "high" | "medium" | "low"
   dueDate?: string
   labels?: string[]
+  project_id?: string // Added optional project_id
 }
 
 interface TaskCardProps {
   task: Task
   isDragging?: boolean
   className?: string
+  projectId?: string // Optional context if task doesn't have it
 }
 
-export function TaskCard({ task, isDragging, className }: TaskCardProps) {
+export function TaskCard({ task, isDragging, className, projectId }: TaskCardProps) {
   const priorityColors = {
     high: "destructive",
     medium: "secondary", 
@@ -30,17 +32,20 @@ export function TaskCard({ task, isDragging, className }: TaskCardProps) {
   return (
     <div 
       className={cn(
-        "bg-white p-4 border-thick border-black shadow-hard cursor-grab active:cursor-grabbing transition-all duration-150 group",
+        "bg-white p-4 border-thick border-black shadow-hard cursor-grab active:cursor-grabbing transition-all duration-150 group relative",
         isDragging && "rotate-3 shadow-[8px_8px_0px_0px_#000] ring-2 ring-accent scale-105",
         !isDragging && "hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]",
         task.status === "done" && "opacity-60 bg-muted",
         className
       )}
     >
-      {/* DRAG HANDLE */}
-      <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-50 transition-opacity">
-        <GripVertical className="w-4 h-4" />
+      {/* ACTIONS */}
+      {/* We stop propagation on the button itself in the component, but placing it absolute top-right works best */}
+      <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+         <TaskActions taskId={task.id} projectId={task.project_id || projectId || ""} />
       </div>
+
+
 
       {/* TASK ID */}
       <p className="text-[10px] font-mono text-muted-foreground mb-1">
@@ -57,7 +62,7 @@ export function TaskCard({ task, isDragging, className }: TaskCardProps) {
 
       {/* META ROW */}
       <div className="flex items-center gap-2 flex-wrap">
-        <Badge variant={priorityColors[task.priority]} className="text-[10px] px-1.5 py-0">
+        <Badge variant={priorityColors[task.priority]} className="text-[10px] px-1.5 py-0 border-2 border-black font-bold shadow-[2px_2px_0px_0px_#000]">
           <Flag className="w-3 h-3 mr-1" />
           {task.priority.toUpperCase()}
         </Badge>
@@ -70,7 +75,7 @@ export function TaskCard({ task, isDragging, className }: TaskCardProps) {
         )}
 
         {task.labels?.map((label) => (
-          <Badge key={label} variant="outline" className="text-[10px] px-1.5 py-0">
+          <Badge key={label} variant="outline" className="text-[10px] px-1.5 py-0 border-0 bg-muted text-muted-foreground font-medium">
             {label}
           </Badge>
         ))}

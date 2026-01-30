@@ -1,7 +1,7 @@
 "use client"
 
 import { Card } from "@/components/ui/card"
-import { Sun } from "lucide-react"
+
 
 export function WelcomeBanner() {
   const date = new Date().toLocaleDateString("en-US", { 
@@ -12,18 +12,17 @@ export function WelcomeBanner() {
   })
 
   return (
-    <Card className="p-6 bg-white flex flex-col justify-between relative overflow-hidden group">
+    <Card className="h-full p-5 bg-white flex flex-col justify-center relative overflow-hidden shadow-hard border-thick">
       <div className="z-10 relative">
-        <h2 className="text-3xl font-heading font-bold tracking-tight">
-          Good Morning, mrraihan.
+        <h2 className="text-2xl md:text-4xl font-heading font-black tracking-tight uppercase leading-none mb-2">
+          Good Morning,<br/> mrraihan
         </h2>
-        <p className="text-muted-foreground font-mono mt-2">
-          {date} • Jakarta, ID
-        </p>
-      </div>
-      
-      <div className="absolute top-[-20px] right-[-20px] opacity-10 group-hover:opacity-20 transition-opacity">
-        <Sun className="w-48 h-48 rotate-12" />
+        <div className="flex items-center gap-2">
+            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            <p className="text-xs md:text-sm text-muted-foreground font-mono font-bold tracking-widest">
+            {date.toUpperCase()} • ONLINE
+            </p>
+        </div>
       </div>
     </Card>
   )

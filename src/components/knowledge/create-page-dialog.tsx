@@ -30,9 +30,10 @@ type FormValues = z.infer<typeof schema>
 
 interface CreatePageDialogProps {
   pages?: { id: string; title: string }[]
+  children?: React.ReactNode
 }
 
-export function CreatePageDialog({ pages = [] }: CreatePageDialogProps) {
+export function CreatePageDialog({ pages = [], children }: CreatePageDialogProps) {
   const [open, setOpen] = React.useState(false)
   const { register, handleSubmit, reset, setValue, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema),
@@ -67,11 +68,13 @@ export function CreatePageDialog({ pages = [] }: CreatePageDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="w-4 h-4 mr-2" /> New Page
-        </Button>
+        {children || (
+          <Button>
+            <Plus className="w-4 h-4 mr-2" /> New Page
+          </Button>
+        )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] border-thick border-black shadow-hard">
+      <DialogContent className="sm:max-w-[425px] border-thick border-black shadow-hard bg-white">
         <DialogHeader>
           <DialogTitle>Create Page</DialogTitle>
           <DialogDescription>

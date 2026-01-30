@@ -266,5 +266,84 @@ export async function createUser(
     })
     .returning({ id: users.id });
 
+  // ... existing code ...
   return { success: true, data: { id: result[0].id } };
+}
+
+/**
+ * Update user profile
+ */
+export async function updateProfile(
+  name: string
+): Promise<ActionResult<{ id: string; name: string }>> {
+  const session = await getCurrentSession();
+  if (!session) {
+    return { success: false, error: 'Not authenticated' };
+  }
+
+  try {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ name })
+      .where(eq(users.id, session.id))
+      .returning();
+
+    return { 
+      success: true, 
+      data: { 
+        id: updatedUser.id, 
+        name: updatedUser.name ?? '' 
+      } 
+    };
+  } catch (error) {
+    console.error('[Auth] Update profile failed:', error);
+    return { success: false, error: 'Failed to update profile' };
+  }
+}
+
+/**
+ * Delete account
+ */
+export async function deleteAccount(): Promise<ActionResult<void>> {
+  const session = await getCurrentSession();
+  if (!session) {
+    return { success: false, error: 'Not authenticated' };
+  }
+
+  try {
+    // Delete user (cascade should handle related data if configured, 
+    // otherwise we might need to manual delete. Assuming simple user delete for now)
+    await db.delete(users).where(eq(users.id, session.id));
+    
+    await destroyCurrentSession();
+    
+    return { success: true, data: undefined };
+  } catch (error) {
+    console.error('[Auth] Delete account failed:', error);
+    return { success: false, error: 'Failed to delete account' };
+  }
+}
+
+/**
+ * Get all users for assignment (Simplified "Workspace")
+ */
+export async function getAllUsers(): Promise<ActionResult<{ id: string; name: string | null; avatar_url: string | null; email: string }[]>> {
+    const session = await getCurrentSession();
+    if (!session) return { success: false, error: 'Not authenticated' };
+
+    try {
+        const allUsers = await db
+            .select({
+                id: users.id,
+                name: users.name,
+                avatar_url: users.avatar_url,
+                email: users.email
+            })
+            .from(users);
+        
+        return { success: true, data: allUsers };
+    } catch (error) {
+        console.error('[getAllUsers] Error:', error);
+        return { success: false, error: 'Failed to fetch users' };
+    }
 }

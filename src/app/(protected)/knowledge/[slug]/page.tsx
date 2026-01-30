@@ -1,6 +1,5 @@
 "use client"
 
-import { AppShell } from "@/components/layout/shell"
 import { Editor } from "@/components/knowledge/editor"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

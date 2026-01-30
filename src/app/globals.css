@@ -6,15 +6,6 @@
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
 
-  /* Colors - Neo-Brutalist Palette */
-  --color-primary: #38DBFF;
-  --color-secondary: #FFB443;
-  --color-accent: #FFF503;
-  --color-danger: #FF5D5D;
-  --color-muted: #F3F4F6;
-  --color-ink: #000000;
-  --color-paper: #FFFFFF;
-
   /* Spacing & Borders */
   --radius-sm: 0px;
   --radius-md: 0px;
@@ -26,12 +17,78 @@
   /* Shadows */
   --shadow-hard: 4px 4px 0px 0px #000000;
   --shadow-hard-sm: 2px 2px 0px 0px #000000;
+
+  /* Semantic Colors for Shadcn (Mapping to Variables) */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 }
 
 /* Global Reset & Base Styles */
 :root {
-  --background: var(--color-paper);
-  --foreground: var(--color-ink);
+  /* Neo-Brutalist Palette Definitions */
+  --palette-blue: #38DBFF;
+  --palette-orange: #FFB443;
+  --palette-yellow: #FFF503;
+  --palette-red: #FF5D5D;
+  --palette-gray: #F3F4F6;
+  --palette-black: #000000;
+  --palette-white: #FFFFFF;
+
+  /* Semantic Mappings */
+  --background: var(--palette-white);
+  --foreground: var(--palette-black);
+
+  --card: var(--palette-white);
+  --card-foreground: var(--palette-black);
+ 
+  --popover: var(--palette-white);
+  --popover-foreground: var(--palette-black);
+ 
+  --primary: var(--palette-blue);
+  --primary-foreground: var(--palette-black);
+ 
+  --secondary: var(--palette-orange);
+  --secondary-foreground: var(--palette-black);
+ 
+  --muted: var(--palette-gray);
+  --muted-foreground: #6B7280;
+ 
+  --accent: var(--palette-yellow);
+  --accent-foreground: var(--palette-black);
+ 
+  --destructive: var(--palette-red);
+  --destructive-foreground: var(--palette-white);
+
+  --border: var(--palette-black);
+  --input: var(--palette-black);
+  --ring: var(--palette-black);
+ 
+  --radius: 0px;
 }
 
 body {
@@ -65,4 +122,29 @@ code, pre {
   border-style: solid;
   border-color: var(--color-ink);
   box-shadow: var(--shadow-hard);
+}
+@utility hover-lift {
+  transition: all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  &:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px 0px #000000;
+  }
+}
+
+@utility active-press {
+  &:active {
+    transform: translate(2px, 2px);
+    box-shadow: 0px 0px 0px 0px #000000;
+  }
+}
+
+@layer utilities {
+  .animate-in-fade {
+    animation: fadeIn 0.5s ease-out forwards;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }

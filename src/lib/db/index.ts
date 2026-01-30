@@ -15,6 +15,7 @@ import * as auth from './schema/auth'
 import * as projects from './schema/projects'
 import * as knowledge from './schema/knowledge'
 import * as finance from './schema/finance'
+import * as todos from './schema/todos'
 
 // Validate environment variable exists
 if (!process.env.DATABASE_URL) {
@@ -40,6 +41,7 @@ export const db = drizzle(pool, {
     ...projects,
     ...knowledge,
     ...finance,
+    ...todos,
   },
 })
 

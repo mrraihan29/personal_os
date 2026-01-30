@@ -33,7 +33,8 @@ export function CreateProjectDialog() {
   const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: {
-      color: "#000000"
+      color: "#000000",
+      description: ""
     }
   })
 
@@ -61,7 +62,7 @@ export function CreateProjectDialog() {
           <Plus className="w-4 h-4 mr-2" /> New Project
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] border-thick border-black shadow-hard">
+      <DialogContent className="sm:max-w-[425px] border-thick border-black shadow-hard bg-white">
         <DialogHeader>
           <DialogTitle>Create Project</DialogTitle>
           <DialogDescription>

@@ -2,6 +2,7 @@
 
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
+import { AlertCircle } from "lucide-react"
 
 export interface Budget {
   id: string
@@ -55,8 +56,10 @@ export function BudgetCard({ budget, className }: BudgetCardProps) {
 
         <div className="flex justify-between text-xs font-mono">
           <span className={cn(
-            percentage > 90 && "text-danger font-bold"
+            "flex items-center gap-1",
+            percentage > 90 && "text-red-600 font-bold"
           )}>
+            {percentage > 90 && <AlertCircle className="w-3 h-3 text-red-600 fill-white" />}
             {percentage.toFixed(0)}% Used
           </span>
           <span className="text-muted-foreground">

@@ -75,6 +75,7 @@ export const createTaskSchema = z.object({
     .optional()
     .nullable(),
   statusId: z.string().uuid('Invalid status ID').optional(),
+  assigneeId: z.string().uuid('Invalid assignee ID').nullable().optional(),
 });
 
 export type CreateTaskInput = z.infer<typeof createTaskSchema>;
@@ -91,6 +92,7 @@ export const updateTaskSchema = z.object({
     .nullable()
     .optional(),
   is_completed: z.boolean().optional(),
+  assigneeId: z.string().uuid('Invalid assignee ID').nullable().optional(),
 });
 
 export type UpdateTaskInput = z.infer<typeof updateTaskSchema>;

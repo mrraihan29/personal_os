@@ -4,6 +4,7 @@ import * as React from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
+import { useUIStore } from "@/lib/store/ui-store"
 
 interface MaskedValueProps {
   value: string | number
@@ -19,12 +20,20 @@ export function MaskedValue({
   defaultVisible = false,
 }: MaskedValueProps) {
   const [isVisible, setIsVisible] = React.useState(defaultVisible)
+  const isPrivacyMode = useUIStore((state) => state.isPrivacyMode)
 
   const toggleVisibility = () => setIsVisible(!isVisible)
 
   if (!isSensitive) {
     return <span className={className}>{value}</span>
   }
+
+  // Sync local visibility with global privacy mode
+  // If Privacy Mode is ON (Mask All), hide relative.
+  // If Privacy Mode is OFF (Unmask), show relative.
+  React.useEffect(() => {
+    setIsVisible(!isPrivacyMode)
+  }, [isPrivacyMode])
 
   return (
     <div className={cn("inline-flex items-center gap-2", className)}>

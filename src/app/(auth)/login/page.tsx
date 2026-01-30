@@ -11,7 +11,8 @@
 
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { login } from '@/modules/auth';
+
+import Link from 'next/link';
 
 function LoginForm() {
   const router = useRouter();
@@ -137,6 +138,11 @@ export default function LoginPage() {
       <Suspense fallback={<LoginFormFallback />}>
         <LoginForm />
       </Suspense>
+
+      {/* Sign Up Link */}
+      <p className="text-center text-sm text-foreground font-medium">
+        Don't have an account? <Link href="/register" className="underline hover:text-primary transition-colors">Sign up</Link>
+      </p>
 
       {/* Footer */}
       <p className="text-center text-sm text-muted-foreground">

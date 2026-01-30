@@ -1,5 +1,6 @@
-import { AppShell } from "@/components/layout/shell"
+
 import { PageTree, Page } from "@/components/knowledge/page-tree"
+import { KnowledgeSidebar } from "@/components/knowledge/knowledge-sidebar"
 import { Card, CardContent } from "@/components/ui/card"
 import { FileText, Clock } from "lucide-react"
 import Link from "next/link"
@@ -30,21 +31,16 @@ export default async function KnowledgePage() {
   // Check PageTree definition to be sure.
 
   return (
-    <AppShell>
-      <div className="flex gap-6 h-[calc(100vh-8rem)]">
+      <div className="flex gap-0 h-full"> {/* Gap 0 because Sidebar has border */}
         {/* SIDEBAR / PAGE TREE */}
-        <aside className="w-[280px] flex-shrink-0 border-thick border-black bg-white overflow-y-auto hidden md:block">
-          <div className="p-4 border-b-thick border-black bg-black text-white">
-            <h2 className="font-heading font-bold text-lg">KNOWLEDGE BASE</h2>
-          </div>
-          {/* @ts-ignore - mismatch in recursive types is common, acceptable for integration */}
-          <PageTree pages={pageTree} />
-        </aside>
+        <div className="pt-8 pl-8 pb-8 flex flex-col bg-background h-full">
+            <KnowledgeSidebar pages={pageTree} />
+        </div>
 
         {/* MAIN CONTENT */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto pb-8">
           {/* HEADER */}
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center justify-between mb-6 p-8 pb-0"> {/* Re-added padding for content since global padding removed */}
             <div>
               <h1 className="text-3xl font-heading font-bold tracking-tight">KNOWLEDGE</h1>
               <p className="text-muted-foreground font-mono text-sm">
@@ -56,7 +52,7 @@ export default async function KnowledgePage() {
           </div>
 
           {/* RECENT PAGES */}
-          <div className="mb-8">
+          <div className="mb-8 px-8">
             <h2 className="font-heading font-bold text-xl mb-4 flex items-center gap-2">
               <Clock className="w-5 h-5" /> RECENTLY EDITED
             </h2>
@@ -94,6 +90,5 @@ export default async function KnowledgePage() {
           
         </main>
       </div>
-    </AppShell>
   )
 }

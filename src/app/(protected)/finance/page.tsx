@@ -1,4 +1,3 @@
-import { AppShell } from "@/components/layout/shell"
 import { AccountCard } from "@/components/finance/account-card"
 import { TransactionList } from "@/components/finance/transaction-list"
 import { MaskedValue } from "@/components/security/masked-value"
@@ -17,7 +16,7 @@ export default async function FinancePage() {
   }
 
   return (
-    <AppShell>
+    <div className="space-y-6">
       {/* HEADER */}
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -100,6 +99,6 @@ export default async function FinancePage() {
             }))} 
         />
       </div>
-    </AppShell>
+    </div>
   )
 }

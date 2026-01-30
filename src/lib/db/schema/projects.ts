@@ -68,6 +68,7 @@ export const tasks = pgTable('tasks', {
   id: uuid('id').defaultRandom().primaryKey(),
   project_id: uuid('project_id').references(() => projects.id, { onDelete: 'cascade' }).notNull(),
   status_id: uuid('status_id').references(() => statuses.id, { onDelete: 'restrict' }).notNull(),
+  assignee_id: uuid('assignee_id').references(() => users.id, { onDelete: 'set null' }),
   parent_task_id: uuid('parent_task_id').references((): AnyPgColumn => tasks.id, { onDelete: 'cascade' }),
   title: varchar('title', { length: 500 }).notNull(),
   description: text('description'),

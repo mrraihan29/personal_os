@@ -17,13 +17,14 @@ import {
   labels, 
   taskLabels,
   comments,
+  users,
   type Project,
   type Status,
   type Task,
   type Subtask,
   type Label,
 } from '@/lib/db/schema';
-import { eq, and, asc, desc } from 'drizzle-orm';
+import { eq, ne, and, asc, desc } from 'drizzle-orm';
 import { getCurrentSession } from '@/lib/security/session';
 import {
   createProjectSchema,
@@ -42,6 +43,8 @@ import {
   type UpdateTaskStatusInput,
   type CreateSubtaskInput,
   type CreateLabelInput,
+  createCommentSchema,
+  type CreateCommentInput,
 } from '@/lib/validation/projects';
 
 // Action result type (shared with auth)
@@ -306,6 +309,8 @@ export async function createTask(input: CreateTaskInput): Promise<ActionResult<T
         description: parsed.data.description ?? null,
         priority: parsed.data.priority ?? 'none',
         due_date: parsed.data.dueDate ?? null,
+        due_date: parsed.data.dueDate ?? null,
+        assignee_id: parsed.data.assigneeId ?? null,
         sort_order: sortOrder,
       })
       .returning();
@@ -353,8 +358,14 @@ export async function updateTask(
 
     const updateData: Partial<Task> = {
       ...parsed.data,
+      assignee_id: parsed.data.assigneeId, // Explicitly map assigneeId -> assignee_id. Note: undefined skips update, null sets to null.
       updated_at: new Date(),
     };
+
+    // Remove camelCase fields from updateData before sending to DB if necessary, 
+    // but Drizzle/Partial<Task> might complain about unknown keys if we pass parsed.data directly.
+    // Let's be explicit to avoid "assigneeId" column error.
+    delete (updateData as any).assigneeId; 
 
     // Handle completion
     if (parsed.data.is_completed !== undefined) {
@@ -455,18 +466,57 @@ export async function updateTaskStatus(
     }
 
     const isDone = status[0].is_done;
-    
+
+    // Get all other tasks in the target column
+    const existingTasks = await db
+      .select({ id: tasks.id })
+      .from(tasks)
+      .where(and(
+        eq(tasks.status_id, parsed.data.statusId),
+        ne(tasks.id, parsed.data.taskId) // Exclude the task being moved
+      ))
+      .orderBy(asc(tasks.sort_order));
+
+    // Insert the task into the correct position locally
+    const targetIndex = parsed.data.sortOrder;
+    const newOrderIds = [
+      ...existingTasks.slice(0, targetIndex).map(t => t.id),
+      parsed.data.taskId,
+      ...existingTasks.slice(targetIndex).map(t => t.id)
+    ];
+
+    // Update all tasks with new dense sort orders
+    await db.transaction(async (tx) => {
+        // 1. Update the moved task first
+        await tx
+          .update(tasks)
+          .set({
+            status_id: parsed.data.statusId,
+            sort_order: targetIndex,
+            is_completed: isDone,
+            completed_at: isDone ? new Date() : null,
+            updated_at: new Date(),
+          })
+          .where(eq(tasks.id, parsed.data.taskId));
+
+        // 2. Update neighbors if needed
+        // Optimization: only update those after the insertion point or if we are reordering
+        for (let i = 0; i < newOrderIds.length; i++) {
+            const id = newOrderIds[i];
+            if (id !== parsed.data.taskId) { // Already updated above
+                 await tx.update(tasks).set({ sort_order: i }).where(eq(tasks.id, id));
+            } else if (i !== targetIndex) {
+                 // Should not happen with above logic, but safety check
+                 await tx.update(tasks).set({ sort_order: i }).where(eq(tasks.id, id));
+            }
+        }
+    });
+
+    // Validating by returning the updated task
     const [updated] = await db
-      .update(tasks)
-      .set({
-        status_id: parsed.data.statusId,
-        sort_order: parsed.data.sortOrder,
-        is_completed: isDone,
-        completed_at: isDone ? new Date() : null,
-        updated_at: new Date(),
-      })
-      .where(eq(tasks.id, parsed.data.taskId))
-      .returning();
+      .select()
+      .from(tasks)
+      .where(eq(tasks.id, parsed.data.taskId));
 
     revalidatePath(`/projects/${task[0].project_id}`);
     revalidatePath('/dashboard'); // Update dashboard task counts
@@ -835,4 +885,228 @@ export async function detachLabel(taskId: string, labelId: string): Promise<Acti
     console.error('[detachLabel] Error:', error);
     return { success: false, error: 'Failed to detach label' };
   }
+}
+
+// ============================================
+// COMMENTS
+// ============================================
+
+export type TaskDetails = Task & {
+    project: Project;
+    status: Status;
+    subtasks: Subtask[];
+    comments: (typeof comments.$inferSelect & { user: { name: string; image: string | null } })[];
+    labels: Label[];
+    assignee: { id: string; name: string | null; avatar_url: string | null } | null;
+    project_statuses: Status[];
+}
+
+/**
+ * Get full task details including subtasks, comments, labels
+ */
+export async function getTaskDetails(taskId: string): Promise<ActionResult<TaskDetails>> {
+    const session = await getCurrentSession();
+    if (!session) {
+      return { success: false, error: 'Not authenticated' };
+    }
+  
+    try {
+      // Fetch task with security check
+      // Note: We need to parallelize this effectively, but Drizzle doesn't have deep nested include yet like Prisma
+      // Detailed queries:
+      
+      const taskRes = await db
+        .select()
+        .from(tasks)
+        .where(eq(tasks.id, taskId))
+      const taskRes = await db
+        .select({
+            ...tasks, // Spread all task fields
+            assignee: {
+                id: users.id,
+                name: users.name,
+                avatar_url: users.avatar_url
+            }
+        })
+        .from(tasks)
+        .leftJoin(users, eq(tasks.assignee_id, users.id))
+        .where(eq(tasks.id, taskId))
+        .limit(1);
+      
+      if (taskRes.length === 0) return { success: false, error: 'Task not found' };
+      const task = taskRes[0];
+
+      // Check project ownership
+      const projectRes = await db
+        .select()
+        .from(projects)
+        .where(eq(projects.id, task.project_id))
+        .limit(1);
+
+      if (projectRes.length === 0 || projectRes[0].user_id !== session.id) {
+          return { success: false, error: 'Access denied' };
+      }
+      const project = projectRes[0];
+
+      // Fetch related data
+      // 1. Status
+      const statusRes = await db.select().from(statuses).where(eq(statuses.id, task.status_id)).limit(1);
+      
+      // 2. Subtasks
+      const subtasksRes = await db
+        .select()
+        .from(subtasks)
+        .where(eq(subtasks.task_id, taskId))
+        .orderBy(asc(subtasks.sort_order));
+        
+      // 3. Comments with Author
+      const commentsRes = await db
+        .select({
+            id: comments.id,
+            task_id: comments.task_id,
+            user_id: comments.user_id,
+            content: comments.content,
+            created_at: comments.created_at,
+            updated_at: comments.updated_at,
+            user: {
+                name: users.name,
+                image: users.avatar_url
+            }
+        })
+        .from(comments)
+        .innerJoin(users, eq(comments.user_id, users.id))
+        .where(eq(comments.task_id, taskId))
+        .orderBy(asc(comments.created_at));
+
+      // 4. Labels
+      const labelsRes = await db
+        .select({
+            id: labels.id,
+            project_id: labels.project_id,
+            name: labels.name,
+            color: labels.color
+        })
+        .from(labels)
+        .innerJoin(taskLabels, eq(labels.id, taskLabels.label_id))
+        .innerJoin(taskLabels, eq(labels.id, taskLabels.label_id))
+        .where(eq(taskLabels.task_id, taskId));
+
+      // 5. Project Statuses (for Picker)
+      const projectStatusesRes = await db
+        .select()
+        .from(statuses)
+        .where(eq(statuses.project_id, task.project_id))
+        .orderBy(asc(statuses.sort_order));
+
+      const details: TaskDetails = {
+          ...task,
+          project,
+          status: statusRes[0],
+          subtasks: subtasksRes,
+          comments: commentsRes,
+          labels: labelsRes,
+          project_statuses: projectStatusesRes
+      };
+
+      return { success: true, data: details };
+
+    } catch (error) {
+      console.error('[getTaskDetails] Error:', error);
+      return { success: false, error: 'Failed to fetch task details' };
+    }
+}
+
+/**
+ * Create a comment
+ */
+export async function createComment(input: CreateCommentInput): Promise<ActionResult<void>> {
+    const session = await getCurrentSession();
+    if (!session) {
+      return { success: false, error: 'Not authenticated' };
+    }
+  
+    const parsed = createCommentSchema.safeParse(input);
+    if (!parsed.success) {
+      return { success: false, error: parsed.error.issues[0].message };
+    }
+
+    try {
+        // Verify task ownership
+        const task = await db
+          .select({ 
+            project_id: tasks.project_id, 
+            user_id: projects.user_id 
+          })
+          .from(tasks)
+          .innerJoin(projects, eq(tasks.project_id, projects.id))
+          .where(eq(tasks.id, parsed.data.taskId))
+          .limit(1);
+
+        if (task.length === 0 || task[0].user_id !== session.id) {
+            return { success: false, error: 'Task not found' };
+        }
+
+        await db.insert(comments).values({
+            task_id: parsed.data.taskId,
+            user_id: session.id,
+            content: parsed.data.content
+        });
+
+        // Revalidate the project page because it might update comment counts (future) 
+        // OR simply to ensure fresh state if we load details via server components
+        revalidatePath(`/projects/${task[0].project_id}`); 
+
+        return { success: true, data: undefined };
+
+    } catch (error) {
+        console.error('[createComment] Error:', error);
+        return { success: false, error: 'Failed to create comment' };
+    }
+}
+
+/**
+ * Delete a comment
+ */
+export async function deleteComment(commentId: string): Promise<ActionResult<void>> {
+    const session = await getCurrentSession();
+    if (!session) {
+      return { success: false, error: 'Not authenticated' };
+    }
+
+    try {
+        const comment = await db
+            .select({
+                user_id: comments.user_id,
+                task_id: comments.task_id
+            })
+            .from(comments)
+            .where(eq(comments.id, commentId))
+            .limit(1);
+        
+        if (comment.length === 0) return { success: false, error: 'Comment not found' };
+
+        // Allow deletion if user owns the comment OR owns the project (admin of project)
+        // For simplicity now: only comment owner
+        if (comment[0].user_id !== session.id) {
+            return { success: false, error: 'Not authorized' };
+        }
+
+        await db.delete(comments).where(eq(comments.id, commentId));
+        
+        // Retrieve task to get project_id for revalidation
+        const task = await db
+            .select({ project_id: tasks.project_id })
+            .from(tasks)
+            .where(eq(tasks.id, comment[0].task_id))
+            .limit(1);
+            
+        if (task.length > 0) {
+            revalidatePath(`/projects/${task[0].project_id}`);
+        }
+
+        return { success: true, data: undefined };
+    } catch (error) {
+        console.error('[deleteComment] Error:', error);
+        return { success: false, error: 'Failed to delete comment' };
+    }
 }

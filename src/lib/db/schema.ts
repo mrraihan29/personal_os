@@ -17,4 +17,8 @@ export * from './schema/projects'
 export * from './schema/knowledge'
 
 // Finance module - Phase 4.5
+// Finance module - Phase 4.5
 export * from './schema/finance'
+
+// Todos module - Daily Focus
+export * from './schema/todos'

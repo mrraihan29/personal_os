@@ -1,12 +1,6 @@
-/**
- * Protected Layout
- * 
- * Wraps all protected pages with session verification.
- * Redirects unauthenticated users to login page.
- */
-
 import { redirect } from 'next/navigation';
 import { getCurrentSession } from '@/lib/security/session';
+import { DashboardLayout } from '@/components/layout/dashboard-layout'
 import type { ReactNode } from 'react';
 
 interface ProtectedLayoutProps {
@@ -20,5 +14,9 @@ export default async function ProtectedLayout({ children }: ProtectedLayoutProps
     redirect('/login');
   }
   
-  return <>{children}</>;
+  return (
+    <DashboardLayout>
+      {children}
+    </DashboardLayout>
+  );
 }

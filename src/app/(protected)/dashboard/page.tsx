@@ -1,51 +1,65 @@
-"use client"
-
-import { AppShell } from "@/components/layout/shell"
 import { WelcomeBanner } from "@/components/dashboard/widgets/welcome-banner"
+import { WeatherWidget } from "@/components/dashboard/widgets/weather-widget"
+import { UrgentTask } from "@/components/dashboard/widgets/urgent-task"
 import { QuickActions } from "@/components/dashboard/widgets/quick-actions"
-import { TasksWidget } from "@/components/dashboard/widgets/tasks-widget"
 import { FinanceWidget } from "@/components/dashboard/widgets/finance-widget"
-import { Card } from "@/components/ui/card"
+import { DailyFocusWidget } from "@/components/dashboard/widgets/daily-focus-widget"
+import { getTodaysTasks } from "@/modules/projects/queries" // Keep for urgent task logic if needed
+import { getTotalBalance, getMonthlyReport, getAccounts, getCategories } from "@/modules/finance/queries"
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  // Fetch Projects Data
+  // Fetch Projects Data (Only needed for Urgent Task calculation now)
+  const rawTasks = await getTodaysTasks()
+  const todaysTasks = rawTasks.map(t => ({
+      ...t,
+      priority: t.priority as "high" | "medium" | "low" | "none" | null,
+      is_completed: t.is_completed || false
+  }))
+
+  // Fetch Finance Data
+  const now = new Date()
+  const totalBalance = await getTotalBalance()
+  const monthlyStats = await getMonthlyReport(now.getFullYear(), now.getMonth() + 1)
+  const accounts = await getAccounts()
+  const categories = await getCategories()
+
+  // Finance Data Object
+  const financeData = {
+    totalBalance: totalBalance / 100, // DB is cents
+    income: monthlyStats.totalIncome / 100,
+    expense: monthlyStats.totalExpense / 100,
+    netSavings: monthlyStats.netSavings / 100
+  }
+
+  // Urgent Task Logic
+  const urgentTask = todaysTasks.find(t => t.priority === 'high') || todaysTasks[0]
+
   return (
-    <AppShell>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-        {/* ROW 1 */}
+    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+        {/* ROW 1: Banner, Weather, Urgent */}
         <div className="md:col-span-2">
           <WelcomeBanner />
         </div>
         <div className="md:col-span-1">
-           {/* SYSTEM STATUS PLACEHOLDER / CLOCK */}
-           <Card className="h-full p-6 flex flex-col justify-center items-center bg-accent text-black border-thick">
-              <div className="text-4xl font-bold font-mono tracking-tighter">10:42</div>
-              <div className="font-bold text-sm">SYSTEM ONLINE</div>
-           </Card>
+           <WeatherWidget />
         </div>
         <div className="md:col-span-1">
-          <QuickActions />
+           {/* URGENT TASK / FOCUS */}
+           <UrgentTask task={urgentTask} />
         </div>
 
-        {/* ROW 2 */}
-        <div className="md:col-span-2 row-span-2 min-h-[400px]">
-          <TasksWidget />
-        </div>
-        <div className="md:col-span-2 min-h-[250px]">
-          <FinanceWidget />
+        {/* ROW 2: Main Content Area */}
+        {/* LEFT COLUMN: Tasks (Tall) */}
+        <div className="md:col-span-2 min-h-[500px]">
+          <DailyFocusWidget />
         </div>
 
-        {/* ROW 3 */}
-        <div className="md:col-span-1 min-h-[200px]">
-           <Card className="h-full p-4 border-dashed border-2 bg-muted/20 flex items-center justify-center">
-             <span className="text-muted-foreground font-mono text-xs">CALENDAR WIDGET</span>
-           </Card>
-        </div>
-        <div className="md:col-span-1 min-h-[200px]">
-           <Card className="h-full p-4 border-dashed border-2 bg-muted/20 flex items-center justify-center">
-             <span className="text-muted-foreground font-mono text-xs">NOTES WIDGET</span>
-           </Card>
+        {/* RIGHT COLUMN: Finance & Quick Actions (Stacked) */}
+        <div className="md:col-span-2 flex flex-col gap-6">
+          <FinanceWidget data={financeData} />
+          <QuickActions accounts={accounts} categories={categories} />
         </div>
       </div>
-    </AppShell>
   )
 }

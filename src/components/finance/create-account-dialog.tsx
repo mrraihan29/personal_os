@@ -28,7 +28,12 @@ const schema = z.object({
   currency: z.string().default("IDR"),
 })
 
-type FormValues = z.infer<typeof schema>
+type FormValues = {
+  name: string
+  type: "bank" | "wallet" | "e-wallet" | "credit"
+  initialBalance: number
+  currency: string
+}
 
 export function CreateAccountDialog() {
   const [open, setOpen] = React.useState(false)
@@ -76,7 +81,7 @@ export function CreateAccountDialog() {
           <Plus className="w-4 h-4 mr-2" /> Add Account
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] border-thick border-black shadow-hard">
+      <DialogContent className="sm:max-w-[425px] border-thick border-black shadow-hard bg-white">
         <DialogHeader>
           <DialogTitle>Add Account</DialogTitle>
           <DialogDescription>

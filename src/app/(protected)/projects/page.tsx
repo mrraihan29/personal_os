@@ -1,4 +1,3 @@
-import { AppShell } from "@/components/layout/shell"
 import { Button } from "@/components/ui/button"
 import { Plus } from "lucide-react"
 import { getProjects } from "@/modules/projects/queries"
@@ -9,7 +8,7 @@ export default async function ProjectsPage() {
   const projects = await getProjects()
 
   return (
-    <AppShell>
+    <div className="space-y-6">
       {/* HEADER */}
       <div className="flex items-center justify-between mb-8">
         <div>
@@ -49,7 +48,7 @@ export default async function ProjectsPage() {
           ))}
         </div>
       )}
-    </AppShell>
+    </div>
   )
 }
 

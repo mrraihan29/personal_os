@@ -17,7 +17,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { 
     Calendar, Check, ChevronDown, Flag, MessageSquare, 
-    MoreHorizontal, Plus, Send, Trash2, X 
+    MoreHorizontal, Plus, Send, Trash2, X, Tag 
 } from "lucide-react"
 import {
   DropdownMenu,
@@ -36,6 +36,8 @@ import {
     createComment,
     deleteComment,
     deleteTask,
+    attachLabel,
+    detachLabel,
     type TaskDetails 
 } from "@/modules/projects/actions"
 import { getAllUsers } from "@/modules/auth/actions"
@@ -267,6 +269,27 @@ export function TaskSheet() {
       }
   }
 
+  const handleLabelToggle = async (labelId: string) => {
+      if (!task) return
+      const isAttached = task.labels.some(l => l.id === labelId)
+      
+      // Optimistic
+      if (isAttached) {
+          setTask({ ...task, labels: task.labels.filter(l => l.id !== labelId) })
+          await detachLabel(task.id, labelId)
+      } else {
+          const label = task.project_labels.find(l => l.id === labelId)
+          if (label) {
+              setTask({ ...task, labels: [...task.labels, label] })
+              await attachLabel(task.id, labelId)
+          }
+      }
+      router.refresh()
+  }
+
+  // Comments
+  // ... existing code ...
+
   if (!isOpen) return null
 
   return (
@@ -292,6 +315,7 @@ export function TaskSheet() {
                     
                     <div className="flex flex-wrap gap-2">
                          {/* Priority */}
+                         {/* ... existing code ... */}
                          <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button variant="outline" size="sm" className="h-7 text-xs border-black uppercase font-bold gap-1">
@@ -363,6 +387,43 @@ export function TaskSheet() {
                              <Calendar className="w-3 h-3 mr-1" />
                              {task.due_date ? new Date(task.due_date).toLocaleDateString() : "No Date"}
                          </Button>
+
+                         {/* Labels Picker */}
+                         <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground hover:text-black">
+                                    <Tag className="w-3 h-3 mr-1" />
+                                    Labels
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="start" className="w-48">
+                                {task.project_labels?.length === 0 && <div className="p-2 text-xs text-muted-foreground">No labels created in project settings</div>}
+                                {task.project_labels?.map(label => {
+                                    const isAttached = task.labels.some(l => l.id === label.id)
+                                    return (
+                                        <DropdownMenuItem key={label.id} onClick={() => handleLabelToggle(label.id)} className="gap-2 justify-between">
+                                            <div className="flex items-center gap-2">
+                                                <div className="w-2 h-2 rounded-full" style={{ backgroundColor: label.color || "#000000" }} />
+                                                {label.name}
+                                            </div>
+                                            {isAttached && <Check className="w-3 h-3" />}
+                                        </DropdownMenuItem>
+                                    )
+                                })}
+                            </DropdownMenuContent>
+                         </DropdownMenu>
+                         
+                         {/* Render Attached Labels */}
+                         {task.labels.map(label => (
+                             <Badge key={label.id} variant="outline" className="text-[10px] h-6 px-1.5 gap-1 border-neutral-300 bg-white">
+                                 <div className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: label.color || "#000000" }} />
+                                 {label.name}
+                                 <X 
+                                    className="w-3 h-3 cursor-pointer hover:text-red-500" 
+                                    onClick={() => handleLabelToggle(label.id)}
+                                 />
+                             </Badge>
+                         ))}
 
                         {/* Delete Task */}
                         <AlertDialog>

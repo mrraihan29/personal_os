@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { updateProject, deleteProject } from "@/modules/projects/actions"
+import { updateProject, deleteProject, createLabel, deleteLabel } from "@/modules/projects/actions"
 import { toast } from "sonner"
 import { Settings, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
@@ -44,6 +44,7 @@ interface ProjectSettingsDialogProps {
     id: string
     name: string
     color: string | null
+    labels: { id: string; name: string; color: string | null }[]
   }
 }
 
@@ -57,6 +58,10 @@ export function ProjectSettingsDialog({ project }: ProjectSettingsDialogProps) {
       color: project.color || "#000000",
     }
   })
+
+  // Label State
+  const [newLabelName, setNewLabelName] = React.useState("")
+  const [newLabelColor, setNewLabelColor] = React.useState("#000000")
 
   const onSubmit = async (data: FormValues) => {
     try {
@@ -96,6 +101,35 @@ export function ProjectSettingsDialog({ project }: ProjectSettingsDialogProps) {
       }
   }
 
+  const handleCreateLabel = async () => {
+      if(!newLabelName.trim()) return
+
+      const res = await createLabel({
+          projectId: project.id,
+          name: newLabelName,
+          color: newLabelColor
+      })
+
+      if (res.success) {
+          toast.success("Label created")
+          setNewLabelName("")
+          setNewLabelColor("#000000")
+          router.refresh()
+      } else {
+          toast.error("Failed to create label")
+      }
+  }
+
+  const handleDeleteLabel = async (labelId: string) => {
+      const res = await deleteLabel(labelId)
+      if (res.success) {
+          toast.success("Label deleted")
+          router.refresh()
+      } else {
+          toast.error("Failed to delete label")
+      }
+  }
+
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
@@ -103,11 +137,11 @@ export function ProjectSettingsDialog({ project }: ProjectSettingsDialogProps) {
              <Settings className="w-5 h-5" />
         </Button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[425px] border-thick border-black shadow-hard bg-white">
+      <DialogContent className="sm:max-w-[425px] border-thick border-black shadow-hard bg-white overflow-visible">
         <DialogHeader>
           <DialogTitle>Project Settings</DialogTitle>
           <DialogDescription>
-            Manage your project details.
+            Manage your project details and labels.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-4">
@@ -130,7 +164,43 @@ export function ProjectSettingsDialog({ project }: ProjectSettingsDialogProps) {
             </div>
           </div>
 
-          <DialogFooter className="flex items-center justify-between sm:justify-between w-full">
+           <div className="space-y-2 pt-2 border-t border-neutral-200">
+               <Label>Labels</Label>
+               <div className="space-y-2">
+                   <div className="flex flex-wrap gap-2 mb-2">
+                       {project.labels?.map(label => (
+                           <div key={label.id} className="flex items-center gap-1 bg-neutral-100 px-2 py-1 rounded text-xs border border-neutral-200">
+                               <div className="w-2 h-2 rounded-full" style={{ backgroundColor: label.color || "#000000" }} />
+                               <span>{label.name}</span>
+                               <button type="button" onClick={() => handleDeleteLabel(label.id)} className="text-neutral-400 hover:text-red-500 ml-1">
+                                   <Trash2 className="w-3 h-3" />
+                               </button>
+                           </div>
+                       ))}
+                       {project.labels?.length === 0 && <span className="text-xs text-muted-foreground italic">No labels yet</span>}
+                   </div>
+                   
+                   <div className="flex items-center gap-2">
+                       <Input 
+                           value={newLabelName}
+                           onChange={(e) => setNewLabelName(e.target.value)}
+                           placeholder="New label name"
+                           className="h-8 text-xs border-2 border-black"
+                       />
+                       <Input 
+                           type="color"
+                           value={newLabelColor}
+                           onChange={(e) => setNewLabelColor(e.target.value)}
+                           className="w-8 h-8 p-0.5 border-2 border-black cursor-pointer"
+                       />
+                       <Button type="button" onClick={handleCreateLabel} size="sm" className="h-8 border-2 border-black" disabled={!newLabelName.trim()}>
+                           Add
+                       </Button>
+                   </div>
+               </div>
+           </div>
+
+           <DialogFooter className="flex items-center justify-between sm:justify-between w-full pt-4 border-t border-neutral-200">
             <AlertDialog>
                 <AlertDialogTrigger asChild>
                     <Button type="button" variant="destructive" size="sm" className="bg-red-500 hover:bg-red-600 border-2 border-black text-white">

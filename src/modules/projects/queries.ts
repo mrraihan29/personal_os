@@ -19,7 +19,7 @@ import {
   type Subtask,
   type Label,
 } from '@/lib/db/schema';
-import { eq, and, asc, gte, lte, isNull } from 'drizzle-orm';
+import { eq, and, asc, gte, lte, isNull, isNotNull, inArray, sql } from 'drizzle-orm';
 import { getCurrentSession } from '@/lib/security/session';
 
 // ============================================
@@ -33,6 +33,7 @@ export interface ProjectWithStats extends Project {
 
 export interface ProjectWithStatuses extends Project {
   statuses: StatusWithTasks[];
+  labels: Label[];
 }
 
 export interface StatusWithTasks extends Status {
@@ -112,7 +113,7 @@ export async function getProject(projectId: string): Promise<ProjectWithStatuses
     ? await db
         .select()
         .from(subtasks)
-        .where(eq(subtasks.task_id, taskIds[0])) // simplified - would need IN query
+        .where(inArray(subtasks.task_id, taskIds)) // Optimized to use inArray
         .orderBy(asc(subtasks.sort_order))
     : [];
 
@@ -122,8 +123,10 @@ export async function getProject(projectId: string): Promise<ProjectWithStatuses
     .from(labels)
     .where(eq(labels.project_id, projectId));
 
+  // Optimization: Fetch only relevant task_labels if needed, or fetch all for project
+  // Since we don't have project_id in task_labels, we must use taskIds
   const taskLabelsResult = taskIds.length > 0
-    ? await db.select().from(taskLabels)
+    ? await db.select().from(taskLabels).where(inArray(taskLabels.task_id, taskIds))
     : [];
 
   // Build nested structure
@@ -144,6 +147,7 @@ export async function getProject(projectId: string): Promise<ProjectWithStatuses
   return {
     ...project,
     statuses: statusesWithTasks,
+    labels: labelsResult,
   };
 }
 
@@ -174,6 +178,8 @@ export async function getTasksForProject(projectId: string): Promise<Task[]> {
     .orderBy(asc(tasks.sort_order));
 }
 
+
+
 /**
  * Get tasks for Gantt chart (includes due dates)
  */
@@ -200,7 +206,7 @@ export async function getTasksForGantt(projectId: string): Promise<Task[]> {
     .from(tasks)
     .where(and(
       eq(tasks.project_id, projectId),
-      // Has due_date
+      isNotNull(tasks.due_date)
     ))
     .orderBy(asc(tasks.due_date));
 }
@@ -217,33 +223,37 @@ export async function getTasksForCalendar(
     return [];
   }
 
-  // Get user's projects
-  const userProjects = await db
-    .select({ id: projects.id })
-    .from(projects)
-    .where(eq(projects.user_id, session.id));
+  // Optimized query with JOIN
+  // We select only tasks, but filter by project ownership
+  const result = await db
+    .select({
+        id: tasks.id,
+        project_id: tasks.project_id,
+        status_id: tasks.status_id,
+        assignee_id: tasks.assignee_id,
+        parent_task_id: tasks.parent_task_id,
+        title: tasks.title,
+        description: tasks.description,
+        priority: tasks.priority,
+        due_date: tasks.due_date,
+        estimated_minutes: tasks.estimated_minutes,
+        actual_minutes: tasks.actual_minutes,
+        sort_order: tasks.sort_order,
+        is_completed: tasks.is_completed,
+        completed_at: tasks.completed_at,
+        created_at: tasks.created_at,
+        updated_at: tasks.updated_at,
+    })
+    .from(tasks)
+    .innerJoin(projects, eq(tasks.project_id, projects.id))
+    .where(and(
+      eq(projects.user_id, session.id),
+      gte(tasks.due_date, startDate),
+      lte(tasks.due_date, endDate)
+    ))
+    .orderBy(asc(tasks.due_date));
 
-  if (userProjects.length === 0) {
-    return [];
-  }
-
-  // Get tasks in date range
-  // Note: This is a simplified version - a real implementation would use a proper IN clause
-  const allTasks: Task[] = [];
-  for (const project of userProjects) {
-    const projectTasks = await db
-      .select()
-      .from(tasks)
-      .where(and(
-        eq(tasks.project_id, project.id),
-        gte(tasks.due_date, startDate),
-        lte(tasks.due_date, endDate)
-      ))
-      .orderBy(asc(tasks.due_date));
-    allTasks.push(...projectTasks);
-  }
-
-  return allTasks;
+    return result;
 }
 
 /**
@@ -283,29 +293,34 @@ export async function getTodaysTasks(): Promise<Task[]> {
 
   const today = new Date().toISOString().split('T')[0];
 
-  // Get user's projects
-  const userProjects = await db
-    .select({ id: projects.id })
-    .from(projects)
-    .where(eq(projects.user_id, session.id));
-
-  if (userProjects.length === 0) {
-    return [];
-  }
-
-  // Get today's tasks
-  const allTasks: Task[] = [];
-  for (const project of userProjects) {
-    const projectTasks = await db
-      .select()
-      .from(tasks)
-      .where(and(
-        eq(tasks.project_id, project.id),
-        eq(tasks.due_date, today),
-        eq(tasks.is_completed, false)
-      ));
-    allTasks.push(...projectTasks);
-  }
-
-  return allTasks;
+  // Optimized query with JOIN
+  // Avoids inArray issues and ensures one clean query
+  const result = await db
+    .select({
+        id: tasks.id,
+        project_id: tasks.project_id,
+        status_id: tasks.status_id,
+        assignee_id: tasks.assignee_id,
+        parent_task_id: tasks.parent_task_id,
+        title: tasks.title,
+        description: tasks.description,
+        priority: tasks.priority,
+        due_date: tasks.due_date,
+        estimated_minutes: tasks.estimated_minutes,
+        actual_minutes: tasks.actual_minutes,
+        sort_order: tasks.sort_order,
+        is_completed: tasks.is_completed,
+        completed_at: tasks.completed_at,
+        created_at: tasks.created_at,
+        updated_at: tasks.updated_at,
+    })
+    .from(tasks)
+    .innerJoin(projects, eq(tasks.project_id, projects.id))
+    .where(and(
+      eq(projects.user_id, session.id),
+      sql.raw(`"tasks"."due_date" = '${today}'`),
+      eq(tasks.is_completed, false)
+    ));
+    
+    return result;
 }

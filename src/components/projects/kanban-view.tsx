@@ -39,6 +39,7 @@ interface Task {
     priority: "high" | "medium" | "low" | "none" | null
     due_date: string | null
     status_id: string
+    labels?: { id: string; name: string; color: string | null }[]
     [key: string]: any
 }
 
@@ -123,7 +124,7 @@ function SortableTaskItem({ task, projectId, onTaskClick }: { task: Task; projec
   )
 }
 
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 
 export function KanbanView({ statuses: initialStatuses, projectId }: KanbanViewProps) {
   const router = useRouter()
@@ -138,6 +139,26 @@ export function KanbanView({ statuses: initialStatuses, projectId }: KanbanViewP
   React.useEffect(() => {
     setColumns(initialStatuses)
   }, [initialStatuses])
+
+  const searchParams = useSearchParams()
+  const searchQuery = searchParams.get("q")?.toLowerCase() || ""
+  const statusFilter = searchParams.get("status")?.split(",") || []
+  const priorityFilter = searchParams.get("priority")?.split(",") || []
+  const labelFilter = searchParams.get("label")?.split(",") || []
+
+  const filteredColumns = React.useMemo(() => {
+    return columns.map(col => ({
+        ...col,
+        tasks: col.tasks.filter(task => {
+            const matchSearch = !searchQuery || task.title.toLowerCase().includes(searchQuery)
+            const matchStatus = statusFilter.length === 0 || statusFilter.includes(col.id)
+            const matchPriority = priorityFilter.length === 0 || priorityFilter.includes(task.priority || "none")
+            const matchLabel = labelFilter.length === 0 || task.labels?.some(l => labelFilter.includes(l.id))
+            
+            return matchSearch && matchStatus && matchPriority && matchLabel
+        })
+    }))
+  }, [columns, searchQuery, statusFilter, priorityFilter, labelFilter])
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -300,7 +321,7 @@ export function KanbanView({ statuses: initialStatuses, projectId }: KanbanViewP
       onDragEnd={handleDragEnd}
     >
       <div className="flex gap-6 overflow-x-auto pb-6 min-h-[500px]">
-        {columns.map((col) => {
+        {filteredColumns.map((col) => {
           return (
             <DroppableColumn key={col.id} column={col}>
               <SortableContext

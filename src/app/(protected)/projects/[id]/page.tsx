@@ -10,6 +10,7 @@ import { CreateTaskDialog } from "@/components/projects/create-task-dialog"
 import { ProjectSettingsDialog } from "@/components/projects/project-settings-dialog"
 import { TaskSheet } from "@/components/projects/task-sheet"
 import { TimelineView } from "@/components/projects/timeline-view"
+import { FilterBar } from "@/components/projects/filter-bar"
 
 interface ProjectDetailPageProps {
   params: Promise<{
@@ -40,7 +41,8 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
       status: { id: status.id, name: status.name, color: status.color || "#000000" },
       priority: task.priority as any,
       due_date: task.due_date ? new Date(task.due_date).toISOString() : null,
-      created_at: task.created_at ? new Date(task.created_at).toISOString() : new Date().toISOString()
+      created_at: task.created_at ? new Date(task.created_at).toISOString() : new Date().toISOString(),
+      labels: task.labels
     }))
   )
 
@@ -78,6 +80,12 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
         </div>
       </div>
 
+       {/* FILTERS */}
+       <FilterBar 
+          labels={project.labels}
+          statuses={project.statuses.map(s => ({ id: s.id, name: s.name, color: s.color || "#000000" }))}
+      />
+
       {/* CONTENT */}
       <div className="flex-1 min-h-0">
         {currentView === "board" && (
@@ -88,7 +96,8 @@ export default async function ProjectDetailPage(props: ProjectDetailPageProps) {
                     tasks: s.tasks.map(t => ({
                         ...t,
                         priority: t.priority as any,
-                        due_date: t.due_date
+                        due_date: t.due_date,
+                        labels: t.labels
                     }))
                 }))} 
                 projectId={project.id} 

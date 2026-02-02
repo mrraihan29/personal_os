@@ -6,6 +6,7 @@ import { FinanceWidget } from "@/components/dashboard/widgets/finance-widget"
 import { DailyFocusWidget } from "@/components/dashboard/widgets/daily-focus-widget"
 import { getTodaysTasks } from "@/modules/projects/queries" // Keep for urgent task logic if needed
 import { getTotalBalance, getMonthlyReport, getAccounts, getCategories } from "@/modules/finance/queries"
+import { ErrorBoundary } from "@/components/global-error-boundary"
 
 export default async function DashboardPage() {
   // Fetch Projects Data
@@ -36,7 +37,8 @@ export default async function DashboardPage() {
   const urgentTask = todaysTasks.find(t => t.priority === 'high') || todaysTasks[0]
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+    <ErrorBoundary>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
         {/* ROW 1: Banner, Weather, Urgent */}
         <div className="md:col-span-2">
           <WelcomeBanner />
@@ -61,5 +63,6 @@ export default async function DashboardPage() {
           <QuickActions accounts={accounts} categories={categories} />
         </div>
       </div>
+    </ErrorBoundary>
   )
 }

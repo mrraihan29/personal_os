@@ -175,6 +175,32 @@ export async function deleteProject(projectId: string): Promise<ActionResult<voi
   }
 }
 
+// ... existing code ...
+
+/**
+ * Get simple project list for search/dropdowns
+ */
+export async function getProjectsList(): Promise<ActionResult<{ id: string; name: string }[]>> {
+  const session = await getCurrentSession();
+  if (!session) return { success: false, error: 'Not authenticated' };
+
+  try {
+    const list = await db
+      .select({ id: projects.id, name: projects.name })
+      .from(projects)
+      .where(and(
+        eq(projects.user_id, session.id),
+        eq(projects.is_archived, false)
+      ))
+      .orderBy(asc(projects.name));
+    
+    return { success: true, data: list };
+  } catch (error) {
+    console.error('[getProjectsList] Error:', error);
+    return { success: false, error: 'Failed to fetch projects' };
+  }
+}
+
 /**
  * Archive/unarchive a project
  */
@@ -308,7 +334,6 @@ export async function createTask(input: CreateTaskInput): Promise<ActionResult<T
         title: parsed.data.title,
         description: parsed.data.description ?? null,
         priority: parsed.data.priority ?? 'none',
-        due_date: parsed.data.dueDate ?? null,
         due_date: parsed.data.dueDate ?? null,
         assignee_id: parsed.data.assigneeId ?? null,
         sort_order: sortOrder,
@@ -899,6 +924,7 @@ export type TaskDetails = Task & {
     labels: Label[];
     assignee: { id: string; name: string | null; avatar_url: string | null } | null;
     project_statuses: Status[];
+    project_labels: Label[];
 }
 
 /**
@@ -915,10 +941,7 @@ export async function getTaskDetails(taskId: string): Promise<ActionResult<TaskD
       // Note: We need to parallelize this effectively, but Drizzle doesn't have deep nested include yet like Prisma
       // Detailed queries:
       
-      const taskRes = await db
-        .select()
-        .from(tasks)
-        .where(eq(tasks.id, taskId))
+
       const taskRes = await db
         .select({
             ...tasks, // Spread all task fields
@@ -998,6 +1021,13 @@ export async function getTaskDetails(taskId: string): Promise<ActionResult<TaskD
         .where(eq(statuses.project_id, task.project_id))
         .orderBy(asc(statuses.sort_order));
 
+      // 6. Project Labels (for Picker)
+      const projectLabelsRes = await db
+        .select()
+        .from(labels)
+        .where(eq(labels.project_id, task.project_id))
+        .orderBy(asc(labels.name));
+
       const details: TaskDetails = {
           ...task,
           project,
@@ -1005,7 +1035,8 @@ export async function getTaskDetails(taskId: string): Promise<ActionResult<TaskD
           subtasks: subtasksRes,
           comments: commentsRes,
           labels: labelsRes,
-          project_statuses: projectStatusesRes
+          project_statuses: projectStatusesRes,
+          project_labels: projectLabelsRes
       };
 
       return { success: true, data: details };

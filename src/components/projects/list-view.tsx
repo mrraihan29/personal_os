@@ -10,7 +10,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table"
 import { ArrowUpDown, Calendar, ChevronDown } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
@@ -40,6 +40,7 @@ export type Task = {
     priority: "none" | "low" | "medium" | "high" | "urgent"
     due_date: string | null
     assignee?: string
+    labels?: { id: string; name: string; color: string | null }[]
 }
 
 interface ListViewProps {
@@ -50,23 +51,26 @@ interface ListViewProps {
 export function ListView({ tasks, statuses }: ListViewProps) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const router = useRouter()
+  const searchParams = useSearchParams()
+
+  const searchQuery = searchParams.get("q")?.toLowerCase() || ""
+  const statusFilter = searchParams.get("status")?.split(",") || []
+  const priorityFilter = searchParams.get("priority")?.split(",") || []
+  const labelFilter = searchParams.get("label")?.split(",") || []
+
+  const filteredTasks = React.useMemo(() => {
+     return tasks.filter(task => {
+        const matchSearch = !searchQuery || task.title.toLowerCase().includes(searchQuery)
+        const matchStatus = statusFilter.length === 0 || statusFilter.includes(task.status.id)
+        const matchPriority = priorityFilter.length === 0 || priorityFilter.includes(task.priority || "none")
+        const matchLabel = labelFilter.length === 0 || task.labels?.some(l => labelFilter.includes(l.id))
+        return matchSearch && matchStatus && matchPriority && matchLabel
+     })
+  }, [tasks, searchQuery, statusFilter, priorityFilter, labelFilter])
 
   const handleStatusChange = async (taskId: string, statusId: string) => {
     toast.promise(
         async () => {
-            const status = statuses.find(s => s.id === statusId)
-            // Just assume last order for now simpler, or we could fetch data. 
-            // Better: Let the backend handle appending if sortOrder is not efficient.
-            // For list view simple move, we'll just put it at end/start or keep same roughly.
-            // Actually `updateTaskStatus` requires sortOrder. Let's send 0 temporarily or try standard updateTask if status is just a field.
-            // Wait, `updateTask` allows modifying generic fields? No, `updateTask` has specific schema.
-            // `updateTaskStatus` is specifically for dragging logic. 
-            // Let's use `updateTask` if it exposes status_id, otherwise we use `updateTaskStatus`.
-            // Checking schema... `updateTaskSchema` likely has status_id? 
-            // If not, we use `updateTaskStatus` and just put it at 0 (top).
-            
-            // Re-checking actions.ts in my mind... updateTaskStatus is the complex one.
-            // Let's try updateTaskStatus with sortOrder 0.
             await updateTaskStatus({
                 taskId,
                 statusId,
@@ -111,7 +115,16 @@ export function ListView({ tasks, statuses }: ListViewProps) {
             </Button>
         )
       },
-      cell: ({ row }) => <div className="font-medium font-heading">{row.getValue("title")}</div>,
+      cell: ({ row }) => (
+          <div className="flex flex-col">
+              <span className="font-medium font-heading">{row.getValue("title")}</span>
+              <div className="flex gap-1 mt-1">
+                  {row.original.labels?.map(label => (
+                      <div key={label.id} className="w-2 h-2 rounded-full" style={{ backgroundColor: label.color || "#000000" }} title={label.name} />
+                  ))}
+              </div>
+          </div>
+      ),
     },
     {
       accessorKey: "status",
@@ -196,7 +209,7 @@ export function ListView({ tasks, statuses }: ListViewProps) {
   ]
 
   const table = useReactTable({
-    data: tasks,
+    data: filteredTasks,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
